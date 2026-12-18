@@ -23,9 +23,10 @@ const OSC_RESPONSE_PREFIX_RE = new RegExp(
   '^\\u001b\\][0-9]+;[^\\u0007\\u001b]*(?:\\u0007|\\u001b\\\\)'
 )
 // DCS-framed reports xterm emits: DECRQSS "ESC P 1 $ r Pt ST" / "ESC P 0 $ r ST"
-// (vim queries cursor style this way) and XTVERSION "ESC P > | text ST".
+// (vim queries cursor style this way), XTGETTCAP "ESC P 1 + r <hex>=[<hex>] ST"
+// and XTVERSION "ESC P > | text ST".
 const DCS_RESPONSE_PREFIX_RE = new RegExp(
-  '^\\u001bP(?:[01]\\$r[^\\u001b]*|>\\|[^\\u001b]*)\\u001b\\\\'
+  '^\\u001bP(?:[01]\\$r[^\\u001b]*|[01]\\+r[0-9A-Fa-f]+(?:=[0-9A-Fa-f]+)?(?:;[0-9A-Fa-f]+(?:=[0-9A-Fa-f]+)?)*|>\\|[^\\u001b]*)\\u001b\\\\'
 )
 // Private-mode DSR (CSI ? … n) — e.g. color-scheme `?997;1n` — often lands cooked.
 // Prefix form peels consecutive replies out of one coalesced payload.

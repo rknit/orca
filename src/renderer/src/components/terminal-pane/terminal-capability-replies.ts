@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/terminal/protocol/queries/terminal-osc-color-reply'
 import { guardParserHandler } from './terminal-parser-handler-guard'
 import { installProgramStatusQueryResponder } from '../../../../shared/program-status/query-responder'
+import { installTerminalTermcapQueryResponder } from '../../../../shared/terminal/protocol/queries/terminal-termcap-reply'
 import { terminalThemeColorSchemeReport } from './terminal-view-attributes-publisher'
 
 export const DEFAULT_DA1_RESPONSE = '\x1b[?1;2c'
@@ -17,7 +18,7 @@ const SIXEL_DA1_ATTRIBUTE = '4'
 
 type TerminalCapabilityRepliesDeps = {
   terminal: Pick<Terminal, 'cols' | 'rows' | 'element' | 'options'>
-  parser: Pick<IParser, 'registerCsiHandler' | 'registerOscHandler'>
+  parser: Pick<IParser, 'registerCsiHandler' | 'registerDcsHandler' | 'registerOscHandler'>
   sendInput: (data: string) => boolean | void
   isReplaying: () => boolean
   da1Response?: string
@@ -208,6 +209,13 @@ export function installTerminalCapabilityReplyHandlers(
       parser: deps.parser,
       emitReply: deps.sendInput,
       shouldReply: () => !deps.isReplaying() && deps.answerProgramStatusQueries?.() !== false
+    }),
+    installTerminalTermcapQueryResponder({
+      parser: deps.parser,
+      emitReply: (reply) => {
+        deps.sendInput(reply)
+      },
+      shouldReply: () => !deps.isReplaying()
     })
   ]
 

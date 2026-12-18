@@ -80,6 +80,10 @@ export type TerminalDocumentTerminal = {
       ident: number,
       callback: (data: string) => boolean
     ) => { dispose: () => void }
+    registerDcsHandler: (
+      ident: { intermediates?: string; final: string },
+      callback: (data: string) => boolean
+    ) => { dispose: () => void }
   }
   readonly textarea?: {
     readOnly: boolean

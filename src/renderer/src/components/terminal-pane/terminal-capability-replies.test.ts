@@ -7,6 +7,30 @@ function writeTerminal(term: Terminal, data: string): Promise<void> {
 }
 
 describe('installTerminalCapabilityReplyHandlers', () => {
+  it('answers XTGETTCAP Ms with the OSC 52 terminfo value for Neovim', async () => {
+    const term = new Terminal({ cols: 80, rows: 24, allowProposedApi: true })
+    const replies: string[] = []
+    let replaying = false
+    const disposable = installTerminalCapabilityReplyHandlers({
+      terminal: term as never,
+      parser: term.parser,
+      sendInput: (data) => {
+        replies.push(data)
+      },
+      isReplaying: () => replaying
+    })
+    try {
+      await writeTerminal(term, '\x1bP+q4d73\x1b\\')
+      expect(replies).toEqual(['\x1bP1+r4D73=1B5D35323B25703125733B257032257307\x1b\\'])
+      replaying = true
+      await writeTerminal(term, '\x1bP+q4d73\x1b\\')
+      expect(replies).toHaveLength(1)
+    } finally {
+      disposable.dispose()
+      term.dispose()
+    }
+  })
+
   it.each([
     ['OSC 11 then CPR', '\x1b]11;?\x1b\\\x1b[6n', ['osc', 'cpr']],
     ['CPR then OSC 11', '\x1b[6n\x1b]11;?\x1b\\', ['cpr', 'osc']]

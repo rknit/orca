@@ -20,6 +20,7 @@ import { captureInitialOscLinkTexts } from './osc-link-tap'
 import { attachOsc52ClipboardBridge } from './osc52-clipboard-bridge'
 import {
   attachProgramStatusQueryReplies,
+  attachTermcapQueryReplies,
   attachTerminalQueryReplyBridge,
   resetTerminalDataReplyAuthority
 } from './query-reply'
@@ -56,6 +57,7 @@ function openTerminal(scope: TerminalDocumentScope, cols: number, rows: number) 
   scope.term = term
   attachOsc52ClipboardBridge(scope, term)
   attachProgramStatusQueryReplies(scope, term)
+  attachTermcapQueryReplies(scope, term)
   term.open(scope.surface!)
   attachWebglAddon(scope, true)
   try {

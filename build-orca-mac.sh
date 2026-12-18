@@ -7,4 +7,5 @@ pnpm run build:keyboard-layout-macos
 pnpm run build:process-footprint-macos
 pnpm run build:notification-status-macos
 pnpm run ensure:electron-runtime
-SHELL=/bin/zsh pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --arm64
+# Ad-hoc sign: local builds need no Apple cert or timestamp server.
+SHELL=/bin/zsh pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --arm64 -c.mac.identity=-

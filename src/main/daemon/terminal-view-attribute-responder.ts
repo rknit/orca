@@ -9,8 +9,12 @@ import {
   type TerminalViewRgb
 } from '../../shared/terminal/protocol/queries/terminal-view-attributes'
 import { installProgramStatusQueryResponder } from '../../shared/program-status/query-responder'
+import { installTerminalTermcapQueryResponder } from '../../shared/terminal/protocol/queries/terminal-termcap-reply'
 
-type ViewAttributeParser = Pick<Terminal['parser'], 'registerOscHandler' | 'registerCsiHandler'>
+type ViewAttributeParser = Pick<
+  Terminal['parser'],
+  'registerOscHandler' | 'registerCsiHandler' | 'registerDcsHandler'
+>
 
 export type TerminalViewAttributeResponderDeps = {
   parser: ViewAttributeParser
@@ -101,6 +105,7 @@ export function installTerminalViewAttributeResponder(
     return true
   })
   installProgramStatusQueryResponder({ parser: deps.parser, emitReply: deps.emitReply })
+  installTerminalTermcapQueryResponder({ parser: deps.parser, emitReply: deps.emitReply })
   deps.parser.registerOscHandler(10, (data) => handleSpecialColor(data, 0))
   deps.parser.registerOscHandler(11, (data) => handleSpecialColor(data, 1))
   deps.parser.registerOscHandler(12, (data) => handleSpecialColor(data, 2))

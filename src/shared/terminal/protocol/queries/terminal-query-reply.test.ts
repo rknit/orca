@@ -46,6 +46,14 @@ describe('isTerminalQueryReply', () => {
     }
   })
 
+  it('routes XTGETTCAP replies as query replies', () => {
+    const reply = '\x1bP1+r4D73=1B5D35323B25703125733B257032257307\x1b\\'
+    expect(isTerminalQueryReply(reply)).toBe(true)
+    expect(extractOnlyTerminalQueryReplies(reply + reply)).toEqual([reply, reply])
+    expect(isTerminalQueryReply('\x1bP0+r4D73\x1b\\')).toBe(true)
+    expect(isTerminalQueryReply('\x1bP1+r4D73=\x1b\\')).toBe(false)
+  })
+
   it('routes only cooked-echo-risk replies through the ECHO-safe write path', () => {
     // Color-scheme private DSR + OSC color — cooked prompt paint risk (#13137).
     expect(needsCookedEchoSafeQueryReply('\x1b[?997;1n')).toBe(true)

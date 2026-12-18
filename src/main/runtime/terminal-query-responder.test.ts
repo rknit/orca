@@ -582,6 +582,11 @@ describe('view-attribute bridge replies (after renderer push)', () => {
     ],
     ['DSR ?996n dark', '\x1b[?996n', ['\x1b[?997;1n']],
     ['DECRQSS DECSCUSR from pushed cursor options', '\x1bP$q q\x1b\\', ['\x1bP1$r5 q\x1b\\']],
+    [
+      'XTGETTCAP Ms clipboard capability',
+      '\x1bP+q4d73\x1b\\',
+      ['\x1bP1+r4D73=1B5D35323B25703125733B257032257307\x1b\\']
+    ],
     ['DECRQM ?12 from pushed cursorBlink', '\x1b[?12$p', ['\x1b[?12;1$y']]
   ])('%s', async (_label, chunk, expectedReplies) => {
     const { runtime, replies } = createResponderRuntime()

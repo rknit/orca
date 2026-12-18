@@ -1,4 +1,5 @@
 import { installProgramStatusQueryResponder } from '../../../../src/shared/program-status/query-responder'
+import { installTerminalTermcapQueryResponder } from '../../../../src/shared/terminal/protocol/queries/terminal-termcap-reply'
 import { enqueueWriteBoundary } from './write-queue'
 import { notify } from './host-notify'
 import type {
@@ -73,6 +74,19 @@ export function attachProgramStatusQueryReplies(
 ) {
   if (term.parser) {
     installProgramStatusQueryResponder({
+      parser: term.parser,
+      emitReply: (reply) => forwardTerminalDataReply(scope, reply)
+    })
+  }
+}
+
+// Answer XTGETTCAP Ms like desktop so TUIs enable OSC 52 on mobile-attached PTYs.
+export function attachTermcapQueryReplies(
+  scope: TerminalDocumentScope,
+  term: TerminalDocumentTerminal
+) {
+  if (term.parser) {
+    installTerminalTermcapQueryResponder({
       parser: term.parser,
       emitReply: (reply) => forwardTerminalDataReply(scope, reply)
     })
